@@ -1,42 +1,18 @@
 {
   "nodes": {
-    "nixpkgs": {
+    "crane": {
       "locked": {
-        "lastModified": 1789114715,
-        "narHash": "sha256-ugpsyk3NM2s87vXfUiIIiibbJ4Pp0JPS5p/3mfs+q+c=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "21a67dc470149f337cecafbe965d8d252a390518",
+        "lastModified": 1789760033,
+        "narHash": "sha256-jtT4yxZpR8seYnlCMMWSSPlFN92zO6ICuZ8pJrmi86k=",
+        "owner": "ipetkov",
+        "repo": "crane",
+        "rev": "73b980519cefc727a5f6cc8e5c0947a2f9be6edd",
         "type": "github"
       },
       "original": {
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "21a67dc470149f337cecafbe965d8d252a390518",
+        "owner": "ipetkov",
+        "repo": "crane",
         "type": "github"
-      }
-    },
-    "nixpkgs-unstable": {
-      "locked": {
-        "lastModified": 1789921291,
-        "narHash": "sha256-Ft/BRnIqw1MywFoXydKobjjWmDFgDdYtSpJliE8+yUw=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "44a91898084f46797b5fac650c7e8c9ac38c43d4",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "ref": "nixos-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
-      }
-    },
-    "root": {
-      "inputs": {
-        "nixpkgs": "nixpkgs",
-        "nixpkgs-unstable": "nixpkgs-unstable",
-        "lanzaboote": "lanzaboote"
       }
     },
     "flake-compat": {
@@ -79,6 +55,166 @@
         "type": "github"
       }
     },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1789114715,
+        "narHash": "sha256-ugpsyk3NM2s87vXfUiIIiibbJ4Pp0JPS5p/3mfs+q+c=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "21a67dc470149f337cecafbe965d8d252a390518",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "21a67dc470149f337cecafbe965d8d252a390518",
+        "type": "github"
+      }
+    },
+    "nixpkgs-designcraft": {
+      "locked": {
+        "lastModified": 1792438958,
+        "narHash": "sha256-lLPra+K7L5PafQhVT3oN4L+8ItG3vhvM5VpG4PWz0NQ=",
+        "owner": "Cleboost",
+        "repo": "nixpkgs",
+        "rev": "a65a4bbff1dab09902ba1c363cc1b509468f261b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Cleboost",
+        "repo": "nixpkgs",
+        "rev": "a65a4bbff1dab09902ba1c363cc1b509468f261b",
+        "type": "github"
+      }
+    },
+    "nixpkgs-effectcraft": {
+      "locked": {
+        "lastModified": 1792399607,
+        "narHash": "sha256-z1uaJuo+cXUuW+c9t4r4bT60szfIIaWXF/2TMFza51M=",
+        "owner": "Cleboost",
+        "repo": "nixpkgs",
+        "rev": "1adfd0a253254ff8c431bdf967bafaeec204594a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Cleboost",
+        "repo": "nixpkgs",
+        "rev": "1adfd0a253254ff8c431bdf967bafaeec204594a",
+        "type": "github"
+      }
+    },
+    "nixpkgs-figcraft": {
+      "locked": {
+        "lastModified": 1792442400,
+        "narHash": "sha256-+KNaTzOUZkWh4F6hnKqzGtI+0QFAKhw9DCvHsTjbt0Q=",
+        "owner": "Cleboost",
+        "repo": "nixpkgs",
+        "rev": "e108dc9cc4246eeaa2456e2255e929afe423e0d8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Cleboost",
+        "repo": "nixpkgs",
+        "rev": "e108dc9cc4246eeaa2456e2255e929afe423e0d8",
+        "type": "github"
+      }
+    },
+    "nixpkgs-filmcraft": {
+      "locked": {
+        "lastModified": 1792485112,
+        "narHash": "sha256-OQ10Gj4mxNilMUrK963Y+E3IjK0LGhKl3HDzYtiMG6U=",
+        "owner": "Cleboost",
+        "repo": "nixpkgs",
+        "rev": "19b9644ceb9155fffebf0de24b51a503696dc49c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Cleboost",
+        "repo": "nixpkgs",
+        "rev": "19b9644ceb9155fffebf0de24b51a503696dc49c",
+        "type": "github"
+      }
+    },
+    "nixpkgs-lightcraft": {
+      "locked": {
+        "lastModified": 1792439642,
+        "narHash": "sha256-SvfCnfiOV+nRu2faGXjfo3pMTNPKteN7UaWFfI4XOak=",
+        "owner": "Cleboost",
+        "repo": "nixpkgs",
+        "rev": "d2812c329757424cbf47bdb099bdc50f19e1dd0f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Cleboost",
+        "repo": "nixpkgs",
+        "rev": "d2812c329757424cbf47bdb099bdc50f19e1dd0f",
+        "type": "github"
+      }
+    },
+    "nixpkgs-pdfcraft": {
+      "locked": {
+        "lastModified": 1792583833,
+        "narHash": "sha256-upDtRRpbShPbGcxsj/fAjXn6NX18WlA6NmPzlPLb6/0=",
+        "owner": "Cleboost",
+        "repo": "nixpkgs",
+        "rev": "c0118d4bf68b15cbd406b38db3534cd9b7441977",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Cleboost",
+        "repo": "nixpkgs",
+        "rev": "c0118d4bf68b15cbd406b38db3534cd9b7441977",
+        "type": "github"
+      }
+    },
+    "nixpkgs-photocraft": {
+      "locked": {
+        "lastModified": 1792360557,
+        "narHash": "sha256-I/PPMPOk6Ub7LDwWwntnH1zRlpPe43VcPjZpnw5OJko=",
+        "owner": "Cleboost",
+        "repo": "nixpkgs",
+        "rev": "45612062557bf864589360d9fa52b260b1019682",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Cleboost",
+        "repo": "nixpkgs",
+        "rev": "45612062557bf864589360d9fa52b260b1019682",
+        "type": "github"
+      }
+    },
+    "nixpkgs-unstable": {
+      "locked": {
+        "lastModified": 1792502884,
+        "narHash": "sha256-IoNisKcGbUjdd45qCqywGMCYmZ5EnkxezvLII0FWwNA=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "02c087f3fe673c9e317f206a627cb6b910336dbe",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs-vectorcraft": {
+      "locked": {
+        "lastModified": 1792402756,
+        "narHash": "sha256-hV7QYAJigO70zk27YsAbWVF8MaqX/uGFy/GRX39hn1U=",
+        "owner": "Cleboost",
+        "repo": "nixpkgs",
+        "rev": "df20374143bd352d68517902604651c9953de151",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Cleboost",
+        "repo": "nixpkgs",
+        "rev": "df20374143bd352d68517902604651c9953de151",
+        "type": "github"
+      }
+    },
     "pre-commit": {
       "inputs": {
         "flake-compat": "flake-compat",
@@ -101,6 +237,21 @@
         "type": "github"
       }
     },
+    "root": {
+      "inputs": {
+        "lanzaboote": "lanzaboote",
+        "nixpkgs": "nixpkgs",
+        "nixpkgs-designcraft": "nixpkgs-designcraft",
+        "nixpkgs-effectcraft": "nixpkgs-effectcraft",
+        "nixpkgs-figcraft": "nixpkgs-figcraft",
+        "nixpkgs-filmcraft": "nixpkgs-filmcraft",
+        "nixpkgs-lightcraft": "nixpkgs-lightcraft",
+        "nixpkgs-pdfcraft": "nixpkgs-pdfcraft",
+        "nixpkgs-photocraft": "nixpkgs-photocraft",
+        "nixpkgs-unstable": "nixpkgs-unstable",
+        "nixpkgs-vectorcraft": "nixpkgs-vectorcraft"
+      }
+    },
     "rust-overlay": {
       "inputs": {
         "nixpkgs": [
@@ -119,21 +270,6 @@
       "original": {
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "type": "github"
-      }
-    },
-    "crane": {
-      "locked": {
-        "lastModified": 1789760033,
-        "narHash": "sha256-jtT4yxZpR8seYnlCMMWSSPlFN92zO6ICuZ8pJrmi86k=",
-        "owner": "ipetkov",
-        "repo": "crane",
-        "rev": "73b980519cefc727a5f6cc8e5c0947a2f9be6edd",
-        "type": "github"
-      },
-      "original": {
-        "owner": "ipetkov",
-        "repo": "crane",
         "type": "github"
       }
     }

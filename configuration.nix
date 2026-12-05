@@ -15,6 +15,20 @@
 { config, pkgs, lib, inputs, ... }:
 
 let
+  epsonscan2WithNetwork = pkgs.epsonscan2.override {
+    withNonFreePlugins = true;
+  };
+
+  epsonScannerLauncher = pkgs.makeDesktopItem {
+    name = "epson-scan-2";
+    desktopName = "Epson Scan 2";
+    comment = "Digitalize documentos com a Epson L3250";
+    exec = "epsonscan2";
+    icon = "epsonscan2";
+    categories = [ "Graphics" "Scanning" ];
+    keywords = [ "scanner" "epson" "l3250" "digitalizar" "pdf" ];
+  };
+
   # ==========================================================
   # HELPER: fix de OpenGL para os slicers 3D
   # ==========================================================
@@ -296,6 +310,12 @@ in
     # Sem editor de cmdline no menu: com Secure Boot, editar os parâmetros
     # do kernel no boot (ex.: init=/bin/sh) furaria a cadeia de confiança.
     settings.editor = false;
+    # Windows como entrada padrão: após o timeout de 10s o systemd-boot
+    # inicia o Windows. "auto-windows" é o id que o systemd-boot dá ao
+    # Windows Boot Manager que ele detecta sozinho na ESP. A ordem visual
+    # do menu não muda (entradas automáticas ficam no fim), mas o cursor
+    # já começa no Windows. Pra entrar no NixOS, escolha no menu.
+    settings.default = "auto-windows";
   };
 
   # Windows grava o RTC em horário local; o Linux usa UTC. Sem isto o
@@ -325,6 +345,10 @@ in
     enable = true;
     powerOnBoot = true;
   };
+
+  # Driver do Xbox Wireless Adapter (dongle 045e:02fe). Controle por
+  # Bluetooth (RTL8761) caía ~1s de vez em quando; o dongle é mais estável.
+  hardware.xone.enable = true;
 
   hardware.enableRedistributableFirmware = true;
 
@@ -475,11 +499,14 @@ in
     pulse.enable = true;
     # jack.enable = true;                 # Descomentar se usar JACK
   };
-
   # ==========================================================
   # POWER MANAGEMENT & LID BEHAVIOR
   # ==========================================================
   services.power-profiles-daemon.enable = false;
+
+  # Desktop: sem autosuspend de USB. Evita interface de áudio, teclado
+  # etc. dormindo ou acordando com atraso; o consumo extra é irrisório.
+  boot.kernelParams = [ "usbcore.autosuspend=-1" ];
 
   # NOTA: a config antiga tinha um bloco services.logind.settings.Login
   # com HandleLidSwitch = "ignore". Esta máquina é um DESKTOP
@@ -535,7 +562,12 @@ in
 
   hardware.sane = {
     enable = true;                        # Scanner
-    extraBackends = [ pkgs.sane-airscan ];
+    # sane-airscan atende dispositivos eSCL/AirScan; o backend da Epson
+    # fornece a compatibilidade nativa da L3250, inclusive pela rede.
+    extraBackends = [
+      pkgs.sane-airscan
+      epsonscan2WithNetwork
+    ];
   };
 
   # ==========================================================
@@ -594,14 +626,9 @@ in
 
   nixpkgs.config.allowUnfree = true;      # Permite software proprietário
 
-  # Pacotes ainda não disponíveis no nixpkgs.
-  # rayforge: enquanto o PR NixOS/nixpkgs#565514 não é mergeado.
-  # uvtools: enquanto o PR NixOS/nixpkgs#565611 não é mergeado.
-  # kytyps5: emulador de PS5, compilado do fonte (não existe no nixpkgs).
-  # Vivem dentro deste repo, então a config continua autossuficiente.
+  # Pacotes que ainda não existem no nixpkgs.
+  # kytyps5 é um emulador de PS5 compilado do fonte e vive neste repo.
   nixpkgs.overlays = [
-    (import ./overlays/rayforge)
-    (import ./overlays/uvtools)
     (import ./overlays/kytyps5)
 
     # Expõe o canal unstable como `pkgs.unstable.*`, para pacotes avulsos que
@@ -612,6 +639,48 @@ in
       unstable = import inputs.nixpkgs-unstable {
         inherit (final.stdenv.hostPlatform) system;
         config.allowUnfree = true;
+      };
+
+      # Apps ArtCraft em PR no nixpkgs: expostos isoladamente até entrarem no
+      # canal unstable, sem trocar o nixpkgs que constrói o restante do SO.
+      premerge = {
+        photocraft = (import inputs.nixpkgs-photocraft {
+          inherit (final.stdenv.hostPlatform) system;
+          config.allowUnfree = true;
+        }).photocraft;
+        vectorcraft = (import inputs.nixpkgs-vectorcraft {
+          inherit (final.stdenv.hostPlatform) system;
+          config.allowUnfree = true;
+        }).vectorcraft;
+        filmcraft = (import inputs.nixpkgs-filmcraft {
+          inherit (final.stdenv.hostPlatform) system;
+          config.allowUnfree = true;
+        }).filmcraft;
+        lightcraft = (import inputs.nixpkgs-lightcraft {
+          inherit (final.stdenv.hostPlatform) system;
+          config.allowUnfree = true;
+        }).lightcraft;
+        pdfcraft = (import inputs.nixpkgs-pdfcraft {
+          inherit (final.stdenv.hostPlatform) system;
+          config.allowUnfree = true;
+        }).pdfcraft;
+        effectcraft = (import inputs.nixpkgs-effectcraft {
+          inherit (final.stdenv.hostPlatform) system;
+          config.allowUnfree = true;
+        }).effectcraft;
+        designcraft = (import inputs.nixpkgs-designcraft {
+          inherit (final.stdenv.hostPlatform) system;
+          config.allowUnfree = true;
+        }).designcraft;
+        # O PR ainda aponta para um craft-fonts sem latin-manifest.txt. Sem
+        # CRAFT_FONTS_REQUIRED o próprio FigCraft ignora só esse manifesto e
+        # embute o manifest.txt disponível; remova o override após o merge.
+        figcraft = ((import inputs.nixpkgs-figcraft {
+          inherit (final.stdenv.hostPlatform) system;
+          config.allowUnfree = true;
+        }).figcraft).overrideAttrs (old: {
+          env = builtins.removeAttrs old.env [ "CRAFT_FONTS_REQUIRED" ];
+        });
       };
     })
   ];
@@ -722,8 +791,19 @@ in
       mkcert pnpm vlc
       ffmpeg-full
       prusa-slicer
-      rayforge
-      uvtools
+      unstable.rayforge                  # NixOS/nixpkgs#565514
+      unstable.uvtools                   # NixOS/nixpkgs#576909
+      premerge.photocraft                # NixOS/nixpkgs#571418 (antes do merge)
+      premerge.vectorcraft               # NixOS/nixpkgs#571429 (antes do merge)
+      premerge.filmcraft                 # NixOS/nixpkgs#571426 (antes do merge)
+      premerge.lightcraft                # NixOS/nixpkgs#571423 (antes do merge)
+      premerge.pdfcraft                  # NixOS/nixpkgs#571437 (antes do merge)
+      premerge.effectcraft               # NixOS/nixpkgs#571432 (antes do merge)
+      premerge.designcraft               # NixOS/nixpkgs#571440 (antes do merge)
+      premerge.figcraft                  # NixOS/nixpkgs#576112 (draft, antes do merge)
+      unstable.wordcraft                 # 0.6.1; PR #575546 atualiza para 0.9.0
+      unstable.deckcraft                 # 0.6.1; PR #575882 atualiza para 0.8.0
+      unstable.gridcraft                 # 0.8.0, já integrado ao nixpkgs
 
       # === Media ===
       lmms
@@ -991,6 +1071,9 @@ in
     # No escopo do sistema, para que a regra Polkit do GParted também seja
     # instalada; assim ele abre normalmente pelo menu no Pantheon/Wayland.
     gparted
+    epsonscan2WithNetwork                 # "Epson Scan 2" no menu de aplicativos
+    simple-scan                            # interface livre SANE para digitalizar em PDF/imagem
+    epsonScannerLauncher                   # atalho "Scanner Epson L3250" no menu
     openmausbot
     openmausbot-desktop
     ledor                               # leitor de EPUBs; ver helper no topo

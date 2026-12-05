@@ -367,8 +367,10 @@ O `flake.nix` tem **dois** inputs de nixpkgs:
 | `nixpkgs` | uma revisão fixa (26.05) | o sistema inteiro |
 | `nixpkgs-unstable` | branch `nixos-unstable` | só o que estiver escrito `unstable.<pacote>` |
 
-O segundo existe para os pacotes que devem ficar sempre na versão mais
-nova — hoje só o **gimp** (`unstable.gimp` na lista de pacotes).
+O segundo existe para pacotes que chegaram ao nixpkgs depois da revisão
+principal travada, ou que devem ficar sempre na versão mais nova. Hoje são
+`unstable.rayforge`, `unstable.uvtools`, `unstable.openlogi`,
+`unstable.android-studio`, `unstable.lmstudio` e `unstable.gimp`.
 
 ⚠️ **"unstable" não quer dizer "atualiza sozinho".** A revisão do branch
 fica travada no `flake.lock` igual à outra. Para puxar versão nova:
