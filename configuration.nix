@@ -1088,53 +1088,31 @@ in
     '';
   };
 
-  # SolidCraft: cada .sc salvo em ~/SolidCraft (pela versão web no Chrome, pelo
-  # MCP ou pelo app desktop) vai para o bucket versionado kanagawa-solidcraft.
-  # Só envia, nunca apaga: sem `--delete`, apagar aqui não apaga no S3, e
-  # sobrescrever cria uma versão nova lá. A credencial é o perfil `kanagawa` de
-  # ~/.aws, fora deste repo. Restauração: docs/solidcraft-s3.md.
+  # SolidCraft: ~/SolidCraft sincronizada nos dois sentidos com o bucket
+  # versionado kanagawa-solidcraft, igual no Mac e no Windows. Sincroniza a cada
+  # salvamento e a cada 5 min, para trazer o que veio das outras máquinas. O
+  # script é cópia de kanagawa-infra/solidcraft/sync.sh. A credencial, restrita
+  # ao bucket, fica em ~/.config/solidcraft-sync, fora deste repo.
+  # Restauração e detalhes: docs/solidcraft-s3.md.
   systemd.user.services.solidcraft-s3 = {
-    description = "Envia os projetos do SolidCraft para o S3";
+    description = "Sincroniza os projetos do SolidCraft com o S3";
     wantedBy = [ "default.target" ];
-    environment = {
-      AWS_PROFILE = "kanagawa";
-      AWS_REGION = "sa-east-1";
-    };
+    path = [ pkgs.rclone pkgs.libnotify ];
     serviceConfig = {
       Restart = "always";
       RestartSec = 10;
     };
     script = ''
-      dir="$HOME/SolidCraft"
-      ${pkgs.coreutils}/bin/mkdir -p "$dir"
-      avisado=0
-
-      # Ficam de fora o temporário que o Chrome usa ao gravar e as travas do app.
-      enviar() {
-        ${pkgs.awscli2}/bin/aws s3 sync "$dir" s3://kanagawa-solidcraft \
-          --no-follow-symlinks --no-progress \
-          --exclude '*.crswap' --exclude '*.~*.lock'
-      }
-
+      ${pkgs.coreutils}/bin/mkdir -p "$HOME/SolidCraft"
       ${pkgs.inotify-tools}/bin/inotifywait -m -r --quiet \
-        -e close_write -e moved_to -e create "$dir" |
+        -e close_write -e moved_to -e moved_from -e delete "$HOME/SolidCraft" |
       while true; do
-        if enviar; then
-          avisado=0
-          espera=900
-        else
-          # Sem rede ou sem credencial: tenta de novo em 1 min, avisa uma vez.
-          if [ "$avisado" = 0 ]; then
-            ${pkgs.libnotify}/bin/notify-send -u critical "SolidCraft: backup no S3 falhou" \
-              "Vou continuar tentando. Detalhes: journalctl --user -u solidcraft-s3" || true
-            avisado=1
-          fi
-          espera=60
-        fi
+        # Falha não derruba o laço: o script avisa e a próxima volta tenta de novo.
+        ${pkgs.bash}/bin/bash ${./apps/solidcraft-sync/sync.sh} || true
 
-        # Acorda no próximo salvamento ou, por garantia, quando a espera acaba.
+        # Acorda no próximo salvamento ou depois de 5 min.
         rc=0
-        read -r -t "$espera" _ || rc=$?
+        read -r -t 300 _ || rc=$?
         if [ "$rc" = 0 ]; then
           # Junta a rajada de eventos de um mesmo salvamento.
           while read -r -t 2 _; do :; done

@@ -1,12 +1,13 @@
 # SolidCraft: projetos no S3
 
-O serviço de usuário `solidcraft-s3` envia tudo que é salvo em `~/SolidCraft`
-para o bucket `kanagawa-solidcraft` (sa-east-1, privado, versionado).
+O serviço de usuário `solidcraft-s3` sincroniza `~/SolidCraft` nos dois sentidos
+com o bucket `kanagawa-solidcraft` (sa-east-1, privado, versionado). O Mac faz o
+mesmo. Uso, conflitos, Windows e liberação de IP: `solidcraft/README.md` no repo
+[kanagawa-infra](https://github.com/KanagawaIO/kanagawa-infra).
 
-- **Na versão web (Chrome):** use **Save As** e escolha `~/SolidCraft`. Depois
-  disso, **Save** grava no mesmo arquivo. No Firefox o projeto fica preso ao
-  navegador e **não** chega ao S3.
-- **Só envia, nunca apaga.** Apagar um arquivo local não o apaga no S3.
+- **Credencial:** `~/.config/solidcraft-sync/rclone.conf`, restrita ao bucket e
+  fora deste repo. Numa reinstalação, criar outra chave para `solidcraft-sync-pc`.
+- **Apagar** aqui apaga nos outros computadores, mas as versões ficam no S3.
 - Nenhuma versão expira.
 
 ```sh
@@ -14,7 +15,7 @@ export AWS_PROFILE=kanagawa AWS_REGION=sa-east-1
 
 # O serviço está bem?
 systemctl --user status solidcraft-s3
-journalctl --user -u solidcraft-s3 -n 30
+tail ~/.local/share/solidcraft-sync/sync.log   # só registra problemas
 
 # Versões de um arquivo
 nix-shell -p awscli2 --run 'aws s3api list-object-versions \
