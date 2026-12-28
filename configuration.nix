@@ -1088,6 +1088,63 @@ in
     '';
   };
 
+  # SolidCraft: cada .sc salvo em ~/SolidCraft (pela versão web no Chrome, pelo
+  # MCP ou pelo app desktop) vai para o bucket versionado kanagawa-solidcraft.
+  # Só envia, nunca apaga: sem `--delete`, apagar aqui não apaga no S3, e
+  # sobrescrever cria uma versão nova lá. A credencial é o perfil `kanagawa` de
+  # ~/.aws, fora deste repo. Restauração: docs/solidcraft-s3.md.
+  systemd.user.services.solidcraft-s3 = {
+    description = "Envia os projetos do SolidCraft para o S3";
+    wantedBy = [ "default.target" ];
+    environment = {
+      AWS_PROFILE = "kanagawa";
+      AWS_REGION = "sa-east-1";
+    };
+    serviceConfig = {
+      Restart = "always";
+      RestartSec = 10;
+    };
+    script = ''
+      dir="$HOME/SolidCraft"
+      ${pkgs.coreutils}/bin/mkdir -p "$dir"
+      avisado=0
+
+      # Ficam de fora o temporário que o Chrome usa ao gravar e as travas do app.
+      enviar() {
+        ${pkgs.awscli2}/bin/aws s3 sync "$dir" s3://kanagawa-solidcraft \
+          --no-follow-symlinks --no-progress \
+          --exclude '*.crswap' --exclude '*.~*.lock'
+      }
+
+      ${pkgs.inotify-tools}/bin/inotifywait -m -r --quiet \
+        -e close_write -e moved_to -e create "$dir" |
+      while true; do
+        if enviar; then
+          avisado=0
+          espera=900
+        else
+          # Sem rede ou sem credencial: tenta de novo em 1 min, avisa uma vez.
+          if [ "$avisado" = 0 ]; then
+            ${pkgs.libnotify}/bin/notify-send -u critical "SolidCraft: backup no S3 falhou" \
+              "Vou continuar tentando. Detalhes: journalctl --user -u solidcraft-s3" || true
+            avisado=1
+          fi
+          espera=60
+        fi
+
+        # Acorda no próximo salvamento ou, por garantia, quando a espera acaba.
+        rc=0
+        read -r -t "$espera" _ || rc=$?
+        if [ "$rc" = 0 ]; then
+          # Junta a rajada de eventos de um mesmo salvamento.
+          while read -r -t 2 _; do :; done
+        elif [ "$rc" -le 128 ]; then
+          exit 1 # o inotifywait morreu; o systemd reinicia
+        fi
+      done
+    '';
+  };
+
   # ==========================================================
   # BROWSERS
   # ==========================================================
