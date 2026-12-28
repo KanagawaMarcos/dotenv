@@ -358,6 +358,12 @@ Para atualizar o backup depois de mexer em disco:
 cp /etc/nixos/hardware-configuration.nix ~/Git/dotenv/hardware-configuration.nix
 ```
 
+### Botão do mouse como ditado do Claude Code
+
+O botão do polegar do G502 X manda Alt+K e liga o ditado. Parte disso fica na
+memória do mouse, fora do Nix: para refazer, siga
+[`docs/g502x-ditado-claude.md`](docs/g502x-ditado-claude.md).
+
 ### Dois nixpkgs: o do sistema e o unstable
 
 O `flake.nix` tem **dois** inputs de nixpkgs:

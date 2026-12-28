@@ -834,6 +834,7 @@ in
       mangohud protonup-ng lutris heroic bottles godot
       pcsx2                              # Emulador de PS2 (precisa da BIOS do console)
       kytyps5                            # Emulador de PS5 (overlays/kytyps5)
+      chiaki-ng                          # Remote Play de PS4/PS5 (cliente livre)
 
       # Companion dos periféricos Logitech (HID++). NÃO existe na revisão
       # pinada do `nixpkgs` — entrou depois, então só o canal unstable tem.
@@ -967,6 +968,14 @@ in
     };
   };
 
+  # Remapeia os botões do G502 X gravando na memória do próprio mouse (Piper /
+  # ratbagctl). O libratbag não reconhece o receiver Lightspeed (046d:c547), só
+  # o mouse no CABO (046d:c098): configurar plugado, depois usar sem fio.
+  # Uso atual: botão do polegar = Alt+K, push-to-talk do Claude Code
+  # (~/.claude/keybindings.json). Guia e script para regravar o mouse:
+  # docs/g502x-ditado-claude.md e apps/g502x-ditado/configurar.sh.
+  services.ratbagd.enable = true;
+
   # Acesso remoto pelo iPhone. O processo roda dentro da sessão Wayland já
   # autenticada — evita o serviço global do RustDesk, que não recebe o portal
   # de screencast do Wayland. Não cria VPN nem altera a rota do Steam Link.
@@ -1045,6 +1054,7 @@ in
   # SYSTEM PACKAGES
   # ==========================================================
   environment.systemPackages = with pkgs; [
+    piper                              # GUI do ratbagd (botões do G502 X; só pelo cabo)
     # Secure Boot: gerar/registrar chaves e conferir assinaturas (Lanzaboote).
     sbctl
     efibootmgr
