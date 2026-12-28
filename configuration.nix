@@ -905,6 +905,29 @@ in
   systemd.services.tailscaled-set.wantedBy = lib.mkForce [ ];
 
   # ==========================================================
+  # SSH DE ENTRADA (só pelo Tailscale)
+  # ==========================================================
+  # O caminho inverso: do MacBook para cá, para compilar o Android e usar o
+  # Claude Code neste PC de longe. A porta 22 só abre na interface do
+  # Tailscale; pelo Wi-Fi/cabo e pela internet ela segue fechada.
+  # Só entra a chave do Mac: sem senha e sem root. Depende do tailscaled
+  # ligado (ver acima: ele não sobe no boot) e do PC acordado.
+  services.openssh = {
+    enable = true;
+    openFirewall = false;
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      PermitRootLogin = "no";
+      AllowUsers = [ "kanagawamarcos" ];
+    };
+  };
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 22 ];
+  users.users.kanagawamarcos.openssh.authorizedKeys.keys = [
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKQK49WgHG5AUTGZI0IQt7QWfWItGEveQv9ur/rQhEB9 macbook-pro"
+  ];
+
+  # ==========================================================
   # NORDVPN
   # ==========================================================
   # Cliente oficial (CLI `nordvpn` + GUI `nordvpn-gui`). O nixpkgs pinado não
