@@ -898,11 +898,23 @@ in
     extraSetFlags = [ "--operator=kanagawamarcos" ];
   };
 
-  # Não sobe no boot: liga na mão com `sudo systemctl start tailscaled`
-  # quando precisar. Os dois units precisam sair do multi-user.target —
-  # o tailscaled-set tem `Wants=tailscaled.service` e o puxaria de volta.
-  systemd.services.tailscaled.wantedBy = lib.mkForce [ ];
-  systemd.services.tailscaled-set.wantedBy = lib.mkForce [ ];
+  # Sobe no boot (padrão do módulo): o SSH de entrada, abaixo, depende dele.
+  # Se o Steam Link ficar ruim, desligue pelo Trayscale ou `tailscale down`.
+
+  # Ícone na barra de cima para ver se está ligado. Abre só no tray, sem a
+  # janela; quem desenha o ícone é o namarupa (ver "Tray do wingpanel").
+  systemd.user.services.trayscale = {
+    description = "Trayscale (ícone do Tailscale na barra)";
+    wantedBy = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    wants = [ "indicator-application.service" ];
+    after = [ "graphical-session.target" "indicator-application.service" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.trayscale}/bin/trayscale --hide-window";
+      Restart = "on-failure";
+      RestartSec = 5;
+    };
+  };
 
   # ==========================================================
   # SSH DE ENTRADA (só pelo Tailscale)
@@ -911,7 +923,7 @@ in
   # Claude Code neste PC de longe. A porta 22 só abre na interface do
   # Tailscale; pelo Wi-Fi/cabo e pela internet ela segue fechada.
   # Só entra a chave do Mac: sem senha e sem root. Depende do tailscaled
-  # ligado (ver acima: ele não sobe no boot) e do PC acordado.
+  # ligado e do PC acordado.
   services.openssh = {
     enable = true;
     openFirewall = false;
@@ -948,6 +960,23 @@ in
   services.desktopManager.pantheon.extraWingpanelIndicators = [
     pkgs.wingpanel-indicator-namarupa
   ];
+
+  # O namarupa só desenha; quem registra os ícones no D-Bus
+  # (org.kde.StatusNotifierWatcher) é este serviço, e o autostart que ele traz
+  # vale só para Unity/GNOME. Sem ele, nenhum ícone aparece na barra.
+  systemd.user.services.indicator-application = {
+    description = "Registro de ícones do tray (StatusNotifierWatcher)";
+    wantedBy = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    after = [ "graphical-session.target" ];
+    serviceConfig = {
+      Type = "dbus";
+      BusName = "org.kde.StatusNotifierWatcher";
+      ExecStart = "${pkgs.indicator-application-gtk3}/libexec/indicator-application/indicator-application-service";
+      Restart = "on-failure";
+      RestartSec = 5;
+    };
+  };
 
   # ==========================================================
   # LLM LOCAL
