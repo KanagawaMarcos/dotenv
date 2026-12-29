@@ -404,6 +404,61 @@ in
     user = "kanagawamarcos";
   };
 
+  # Monitores na tela de login: painel no AOC (principal), LG em retrato.
+  # O greeter roda como o usuário `lightdm` e não lê ~/.config/monitors.xml,
+  # onde fica a estrelinha de monitor principal do Pantheon; ele lê este.
+  # O greeter é X11, e nele as saídas da NVIDIA têm outros nomes: DP-4 e
+  # HDMI-0 (na sessão Wayland são DP-3 e HDMI-1). Por isso este arquivo não
+  # interfere na sessão. Trocou de porta? Veja os nomes em /var/log/X.0.log.
+  environment.etc."xdg/monitors.xml".text = ''
+    <monitors version="2">
+      <configuration>
+        <layoutmode>physical</layoutmode>
+        <logicalmonitor>
+          <x>0</x>
+          <y>740</y>
+          <scale>1</scale>
+          <primary>yes</primary>
+          <monitor>
+            <monitorspec>
+              <connector>DP-4</connector>
+              <vendor>AOC</vendor>
+              <product>AG323FWG3R3</product>
+              <serial>0x00000417</serial>
+            </monitorspec>
+            <mode>
+              <width>1920</width>
+              <height>1080</height>
+              <rate>60.000</rate>
+            </mode>
+          </monitor>
+        </logicalmonitor>
+        <logicalmonitor>
+          <x>1920</x>
+          <y>0</y>
+          <scale>1</scale>
+          <transform>
+            <rotation>left</rotation>
+            <flipped>no</flipped>
+          </transform>
+          <monitor>
+            <monitorspec>
+              <connector>HDMI-0</connector>
+              <vendor>GSM</vendor>
+              <product>LG ULTRAWIDE</product>
+              <serial>0x00002bcd</serial>
+            </monitorspec>
+            <mode>
+              <width>2560</width>
+              <height>1080</height>
+              <rate>59.978</rate>
+            </mode>
+          </monitor>
+        </logicalmonitor>
+      </configuration>
+    </monitors>
+  '';
+
   # ATENÇÃO: o Pantheon do 26.05 sobe em WAYLAND, não em X11.
   # Verificado na máquina:
   #   loginctl show-session ... -p Type -p Desktop
